@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Message Sender</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 50px; }
+        input { padding: 10px; width: 80%; max-width: 300px; margin-bottom: 10px; }
+        button { padding: 10px 20px; background: #3ecf8e; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h2>Send to ESP32 LCD</h2>
+    <input type="text" id="messageInput" placeholder="Type something...">
+    <button onclick="sendMessage()">Send Message</button>
+
+    <script>
+        const SUPABASE_URL = "https://iskgqacdmvfhkspdrkzq.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_xF9Okfu1JidaYi9y3Mt7dQ_HiHydMC7";
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        async function sendMessage() {
+            const msg = document.getElementById('messageInput').value;
+            if (!msg) return alert("Type a message first!");
+
+            const { data, error } = await _supabase
+                .from('messages')
+                .insert([{ content: msg }]);
+
+            if (error) {
+                console.error(error);
+                alert("Error sending message");
+            } else {
+                alert("Sent to Cloud!");
+                document.getElementById('messageInput').value = "";
+            }
+        }
+    </script>
+</body>
+</html>
